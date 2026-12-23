@@ -110,9 +110,7 @@
       <!-- ============ SLIDE 1: NOMBRE + EDAD (Focused Hero) ============ -->
       <section class="slide" data-slide="0" aria-label="Paso 1: Nombre y edad">
         <div class="slide-card narrow">
-          <div class="slide-kicker">PASO 1 DE 5 · <span id="s1ClubName">ERIS</span></div>
           <h1 class="slide-h1">¿Cómo se llama tu evento?</h1>
-          <p class="slide-sub">Empieza escribiendo el nombre y elige la edad de acceso.<span class="hide-mob"> Pulsa <kbd>Enter</kbd> para pasar al día.</span></p>
 
           <div class="hero-input-wrap">
             <input
@@ -155,17 +153,12 @@
       <section class="slide" data-slide="1" aria-label="Paso 2: Fecha y horario">
         <div class="slide-card wide">
           <div class="slide-head-row">
-            <div>
-              <div class="slide-kicker">PASO 2 DE 5</div>
-              <h1 class="slide-h1 sm">¿Cuándo es la fiesta?</h1>
-            </div>
-            <div class="live-pill" id="whenLiveBadge">Elige un día</div>
+            <h1 class="slide-h1 sm">¿Cuándo es la fiesta?</h1>
           </div>
 
           <div class="when-split">
-            <!-- Left: Compact Inline Month Calendar + Quick Days -->
+            <!-- Left: Compact Inline Month Calendar -->
             <div class="cal-panel">
-              <div class="quick-days" id="quickDays"></div>
               <div class="cal-header">
                 <button type="button" class="cal-nav" id="calPrev" aria-label="Mes anterior">‹</button>
                 <strong id="calMonthLabel">diciembre 2026</strong>
@@ -223,10 +216,7 @@
       <section class="slide" data-slide="2" aria-label="Paso 3: Entradas y acceso">
         <div class="slide-card wide">
           <div class="slide-head-row">
-            <div>
-              <div class="slide-kicker">PASO 3 DE 5</div>
-              <h1 class="slide-h1 sm">Entradas y accesos</h1>
-            </div>
+            <h1 class="slide-h1 sm">Entradas y accesos</h1>
             <div class="seg-tabs" role="tablist">
               <button type="button" class="seg-tab active" data-sub="tramos">Tramos <span class="cnt" id="cntTramos">0</span></button>
               <button type="button" class="seg-tab" data-sub="listas">Listas<span class="hide-mob"> gratis</span> <span class="cnt" id="cntListas">0</span></button>
@@ -261,11 +251,6 @@
           <div class="subview" data-subview="vip">
             <div class="rows-scroll" id="vipRows"></div>
           </div>
-
-          <div class="s3-summary-bar" id="s3SummaryBar">
-            <span id="s3SumLeft">Añade al menos 1 tramo o lista para continuar</span>
-            <strong id="s3SumRight" class="num"></strong>
-          </div>
         </div>
       </section>
 
@@ -273,10 +258,7 @@
       <section class="slide" data-slide="3" aria-label="Paso 4: Cartel y estilo">
         <div class="slide-card wide">
           <div class="slide-head-row">
-            <div>
-              <div class="slide-kicker">PASO 4 DE 5 · OPCIONAL</div>
-              <h1 class="slide-h1 sm">Cartel y estilo de la noche</h1>
-            </div>
+            <h1 class="slide-h1 sm">Cartel y estilo de la noche</h1>
             <button type="button" class="link-chip" id="btnSkipStep4">Saltar este paso →</button>
           </div>
 
@@ -303,12 +285,6 @@
                   <button type="button" class="mini-btn danger" id="btnRemovePoster">Quitar</button>
                 </div>
               </div>
-              <div class="demo-row">
-                <span class="muted-xs">Probar cartel:</span>
-                <button type="button" class="mini-tag" data-demo="nochebuena">Nochebuena</button>
-                <button type="button" class="mini-tag" data-demo="sapphire">Sapphire</button>
-                <button type="button" class="mini-tag" data-demo="violet">Midnight</button>
-              </div>
             </div>
 
             <!-- Right: 1-Click Chips + Compact Description -->
@@ -325,19 +301,12 @@
                 <span class="field-lbl">Ambiente</span>
                 <div class="chips-inline" id="vibeChips"></div>
               </div>
-              <div class="tag-group">
+              <div class="tag-group tag-group-grow">
                 <div class="tp-row-between">
                   <span class="field-lbl">Descripción <span class="muted-xs">(opcional)</span></span>
                   <button type="button" class="link-chip ai sm" id="btnGenDesc">✦ Redactar con IA</button>
                 </div>
-                <textarea id="evDesc" class="std-textarea" rows="3" maxlength="2000" placeholder="Line-up, condiciones de entrada o detalles de la noche…"></textarea>
-              </div>
-              <div class="sw-card slim">
-                <div class="sw-t">Mostrar afluencia al público</div>
-                <label class="switch">
-                  <input type="checkbox" id="evShowAttendance" checked />
-                  <span class="slider"></span>
-                </label>
+                <textarea id="evDesc" class="std-textarea" rows="4" maxlength="2000" placeholder="Line-up, condiciones de entrada o detalles de la noche…"></textarea>
               </div>
             </div>
           </div>
@@ -348,10 +317,7 @@
       <section class="slide" data-slide="4" aria-label="Paso 5: Resumen y publicar">
         <div class="slide-card wide">
           <div class="slide-head-row">
-            <div>
-              <div class="slide-kicker">PASO 5 DE 5 · LISTO</div>
-              <h1 class="slide-h1 sm">Así verán tu evento en SpotX</h1>
-            </div>
+            <h1 class="slide-h1 sm">Así verán tu evento en SpotX</h1>
             <div class="seg-mini">
               <button type="button" class="seg-btn active" id="btnPvCard">Tarjeta app</button>
               <button type="button" class="seg-btn" id="btnPvTickets">Entradas</button>

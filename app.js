@@ -61,7 +61,6 @@
       dress: '',
       vibe: '',
       description: '',
-      showAttendance: true,
     };
   }
 
@@ -158,21 +157,6 @@
     toastTimer = setTimeout(() => t.classList.add('hidden'), undoFn ? 5000 : 2600);
   }
 
-  function makeDemoPoster(kind) {
-    const c = document.createElement('canvas');
-    c.width = 900; c.height = 560;
-    const ctx = c.getContext('2d');
-    const g = ctx.createLinearGradient(0, 0, 900, 560);
-    if (kind === 'sapphire') { g.addColorStop(0, '#071330'); g.addColorStop(0.55, '#1D4ED8'); g.addColorStop(1, '#0EA5E9'); }
-    else { g.addColorStop(0, '#1E0836'); g.addColorStop(0.55, '#9333EA'); g.addColorStop(1, '#EC4899'); }
-    ctx.fillStyle = g; ctx.fillRect(0, 0, 900, 560);
-    ctx.fillStyle = 'rgba(255,255,255,0.14)';
-    ctx.font = '800 128px -apple-system, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText(kind === 'sapphire' ? 'ERIS' : 'MIDNIGHT', 450, 325);
-    return c.toDataURL('image/png');
-  }
-
   // =========================================================================
   // CAROUSEL NAVIGATION (Zero-scroll horizontal slide)
   // =========================================================================
@@ -252,35 +236,6 @@
   // SLIDE 2: INLINE CALENDAR
   // =========================================================================
   function renderCalendar() {
-    // Quick day chips
-    const qBox = document.getElementById('quickDays');
-    qBox.textContent = '';
-    const opts = [
-      { l: 'Hoy', iso: isoOffset(0) },
-      { l: 'Mañana', iso: isoOffset(1) },
-      { l: 'Viernes', iso: nextWeekday(5) },
-      { l: 'Sábado', iso: nextWeekday(6) },
-      { l: '31 dic', iso: `${new Date().getFullYear()}-12-31` },
-    ];
-    const seen = new Set();
-    opts.forEach((o) => {
-      if (seen.has(o.iso)) return;
-      seen.add(o.iso);
-      qBox.appendChild(h('button', {
-        type: 'button',
-        class: 'qd-chip' + (state.date === o.iso ? ' active' : ''),
-        text: o.l,
-        onClick: () => {
-          state.date = o.iso;
-          const [y, m] = o.iso.split('-').map(Number);
-          calYear = y; calMonth = m - 1;
-          document.getElementById('errDate').classList.add('hidden');
-          renderAll();
-          saveState(true);
-        },
-      }));
-    });
-
     const months = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
     document.getElementById('calMonthLabel').textContent = `${months[calMonth]} ${calYear}`;
 
@@ -311,7 +266,6 @@
       }));
     }
 
-    document.getElementById('whenLiveBadge').textContent = state.date ? `${fmtDate(state.date)} · ${fmtSched()}` : 'Elige un día';
     document.getElementById('madStar').textContent = `${state.startTime || '00:30'}*`;
   }
 
@@ -498,19 +452,6 @@
       });
       vb.appendChild(g);
     }
-
-    // Bottom bar summary inside Slide 3
-    let cap = 0, unlim = false, maxRev = 0;
-    state.tramos.forEach((t) => {
-      const c = parseInt(t.capacity, 10);
-      if (!c) unlim = true; else { cap += c; maxRev += c * (Number(t.price) || 0); }
-    });
-    state.listas.forEach((l) => { const c = parseInt(l.capacity, 10); if (!c) unlim = true; else cap += c; });
-    const totalItems = state.tramos.length + state.listas.length;
-    document.getElementById('s3SumLeft').textContent = totalItems
-      ? `${state.tramos.length} ${state.tramos.length === 1 ? 'tramo' : 'tramos'} · ${state.listas.length} ${state.listas.length === 1 ? 'lista' : 'listas'} · Aforo ${unlim ? (cap ? cap + '+' : 'sin límite') : cap + ' uds'}`
-      : 'Añade al menos 1 tramo o lista gratis para continuar';
-    document.getElementById('s3SumRight').textContent = maxRev > 0 ? `Ingreso máx. sala: ${fmtEur(maxRev)}` : '';
   }
 
   // Slide-Over Drawer for clean editing of any Tramo or Lista
@@ -777,7 +718,7 @@
       tramos: state.tramos.map((t) => ({ nombre: t.name, precio_sala: t.price, gastos: t.fee, tipo_gasto: t.feeType, precio_comprador: calcMoney(t).buyer, aforo: t.capacity || null, barra_libre: t.openBar, copas: t.drinks })),
       listas: state.listas.map((l) => ({ nombre: l.name, aforo: l.capacity || null })),
       reservados: v.hasVip ? state.vipIds : [],
-      detalles: { musica: state.music, vestimenta: state.dress, ambiente: state.vibe, descripcion: state.description, afluencia: state.showAttendance },
+      detalles: { musica: state.music, vestimenta: state.dress, ambiente: state.vibe, descripcion: state.description },
     }, null, 2);
     document.getElementById('publishModal').classList.remove('hidden');
   }
@@ -860,7 +801,6 @@
   function syncControls() {
     const v = VENUES[state.venueId];
     document.getElementById('railClubCode').textContent = v.code;
-    document.getElementById('s1ClubName').textContent = v.name;
     document.querySelectorAll('.vp-opt').forEach((b) => b.classList.toggle('active', b.dataset.venue === state.venueId));
 
     document.getElementById('evName').value = state.name;
@@ -877,7 +817,6 @@
     document.getElementById('evMadrugada').checked = state.madrugada;
 
     document.getElementById('evDesc').value = state.description;
-    document.getElementById('evShowAttendance').checked = state.showAttendance;
   }
 
   function renderAll() {
@@ -911,7 +850,7 @@
       if (
         !document.getElementById('editorDrawer').classList.contains('hidden') ||
         document.querySelector('.modal-backdrop:not(.hidden)') ||
-        target.closest('input, textarea, select, .quick-days, .time-pills, .quick-add-bar')
+        target.closest('input, textarea, select, .time-pills, .quick-add-bar')
       ) {
         tracking = false;
         return;
@@ -1054,12 +993,7 @@
       r.onload = () => { state.posterUrl = String(r.result || ''); renderStyleSlide(); saveState(true); };
       r.readAsDataURL(f);
     });
-    document.querySelectorAll('[data-demo]').forEach((b) => b.addEventListener('click', () => {
-      state.posterUrl = b.dataset.demo === 'nochebuena' ? './assets/demo-poster-nochebuena.png' : makeDemoPoster(b.dataset.demo);
-      renderStyleSlide(); saveState(true);
-    }));
     document.getElementById('evDesc').addEventListener('input', (e) => { state.description = e.target.value; saveState(true); });
-    document.getElementById('evShowAttendance').addEventListener('change', (e) => { state.showAttendance = e.target.checked; saveState(true); });
     document.getElementById('btnGenDesc').addEventListener('click', () => {
       const v = VENUES[state.venueId];
       state.description = `${state.name.trim() || 'Nueva fiesta'} en ${v.name} (${v.city}) el ${fmtDate(state.date)} · ${fmtSched()}. ${state.music ? 'Música: ' + state.music + '. ' : ''}${state.minAge > 0 ? 'Acceso +' + state.minAge + ' con DNI.' : ''}`;
