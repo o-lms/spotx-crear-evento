@@ -198,12 +198,18 @@
       }
     }
     state.step = target;
+    const vp = document.querySelector('.stage-viewport');
+    if (vp) vp.scrollLeft = 0;
     document.getElementById('carouselTrack').style.transform = `translateX(-${target * 20}%)`;
+    const activeSlide = document.querySelector(`.slide[data-slide="${target}"]`);
+    if (activeSlide) activeSlide.scrollTop = 0;
     renderStepperAndFooter();
     if (target === 4) renderReview();
-    if (target === 0) setTimeout(() => document.getElementById('evName').focus(), 220);
+    if (target === 0 && window.innerWidth > 820) setTimeout(() => document.getElementById('evName').focus(), 220);
     saveState(true);
   }
+
+  const STEP_NAMES = ['Evento', 'Cuándo', 'Entradas', 'Estilo (opcional)', 'Publicar'];
 
   function renderStepperAndFooter() {
     const hasName = Boolean(state.name.trim());
@@ -218,6 +224,17 @@
       btn.classList.toggle('done', s !== state.step && doneFlags[s]);
       btn.querySelector('.cs-num').textContent = (s !== state.step && doneFlags[s]) ? '✓' : String(s + 1);
     });
+
+    // Mobile 5-segment progress bar
+    document.querySelectorAll('.mob-bar').forEach((bar) => {
+      const s = Number(bar.dataset.step);
+      bar.classList.toggle('active', s === state.step);
+      bar.classList.toggle('done', s !== state.step && doneFlags[s]);
+    });
+    const mobLbl = document.getElementById('mobStepLabel');
+    if (mobLbl) mobLbl.textContent = `Paso ${state.step + 1} de 5 · ${STEP_NAMES[state.step] || ''}`;
+    const mobHint = document.getElementById('mobStepHint');
+    if (mobHint) mobHint.textContent = state.step === 4 ? 'Listo para publicar' : 'Desliza ← →';
 
     const prev = document.getElementById('btnPrev');
     const next = document.getElementById('btnNext');
@@ -876,12 +893,50 @@
     document.documentElement.setAttribute('data-accent', a);
     localStorage.setItem(THEME_KEY, t);
     localStorage.setItem(ACCENT_KEY, a);
+    const metaTheme = document.getElementById('metaThemeColor');
+    if (metaTheme) metaTheme.setAttribute('content', t === 'light' ? '#F2F4F8' : (t === 'dark' ? '#06070B' : '#040208'));
     document.querySelectorAll('#themeGroup .sel-pill').forEach((b) => b.classList.toggle('active', b.dataset.setTheme === t));
     document.querySelectorAll('#accentGroup .swatch').forEach((b) => b.classList.toggle('active', b.dataset.setAccent === a));
   }
 
+  function bindTouchSwipe() {
+    const stage = document.querySelector('.stage-viewport');
+    if (!stage) return;
+    let sx = 0, sy = 0, tracking = false;
+
+    stage.addEventListener('touchstart', (e) => {
+      if (e.touches.length !== 1) { tracking = false; return; }
+      const target = e.target;
+      // Do not hijack swipe from inputs, horizontal pill scrollers, or open modals/drawers
+      if (
+        !document.getElementById('editorDrawer').classList.contains('hidden') ||
+        document.querySelector('.modal-backdrop:not(.hidden)') ||
+        target.closest('input, textarea, select, .quick-days, .time-pills, .quick-add-bar')
+      ) {
+        tracking = false;
+        return;
+      }
+      sx = e.touches[0].clientX;
+      sy = e.touches[0].clientY;
+      tracking = true;
+    }, { passive: true });
+
+    stage.addEventListener('touchend', (e) => {
+      if (!tracking || !e.changedTouches.length) return;
+      tracking = false;
+      const dx = e.changedTouches[0].clientX - sx;
+      const dy = e.changedTouches[0].clientY - sy;
+      if (Math.abs(dx) > 64 && Math.abs(dx) > Math.abs(dy) * 1.55) {
+        if (dx < 0 && state.step < 4) goStep(state.step + 1, true);
+        else if (dx > 0 && state.step > 0) goStep(state.step - 1, false);
+      }
+    }, { passive: true });
+  }
+
   function bind() {
     document.querySelectorAll('.cs-step').forEach((b) => b.addEventListener('click', () => goStep(Number(b.dataset.step), false)));
+    document.querySelectorAll('.mob-bar').forEach((b) => b.addEventListener('click', () => goStep(Number(b.dataset.step), false)));
+    bindTouchSwipe();
     document.getElementById('btnPrev').addEventListener('click', () => goStep(state.step - 1, false));
     document.getElementById('btnNext').addEventListener('click', () => {
       if (state.step === 4) publishEvent();
@@ -1059,9 +1114,24 @@
     document.querySelectorAll('[data-toast]').forEach((b) => b.addEventListener('click', () => showToast(b.dataset.toast)));
   }
 
+  function syncMobileChromeHeights() {
+    if (window.innerWidth > 820) {
+      document.documentElement.style.removeProperty('--mob-header-h');
+      document.documentElement.style.removeProperty('--mob-footer-h');
+      return;
+    }
+    const header = document.querySelector('.top-shell');
+    const footer = document.querySelector('.bottom-bar');
+    if (header) document.documentElement.style.setProperty('--mob-header-h', `${Math.ceil(header.getBoundingClientRect().height)}px`);
+    if (footer) document.documentElement.style.setProperty('--mob-footer-h', `${Math.ceil(footer.getBoundingClientRect().height)}px`);
+  }
+
   applyTheme(localStorage.getItem(THEME_KEY) || 'spotx', localStorage.getItem(ACCENT_KEY) || 'yellow');
   bind();
   syncControls();
   renderAll();
   goStep(state.step || 0, false);
+  syncMobileChromeHeights();
+  window.addEventListener('resize', syncMobileChromeHeights);
+  window.addEventListener('orientationchange', () => setTimeout(syncMobileChromeHeights, 120));
 })();

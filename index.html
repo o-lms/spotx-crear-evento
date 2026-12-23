@@ -2,8 +2,13 @@
 <html lang="es" data-theme="spotx" data-accent="yellow">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="SpotX Eventos" />
+  <meta name="theme-color" content="#040208" id="metaThemeColor" />
   <meta name="robots" content="noindex, nofollow" />
+  <link rel="icon" type="image/svg+xml" href="./assets/spotx-logo.svg" />
   <title>SpotX · Crear Evento (Carrusel Rápido)</title>
   <link rel="stylesheet" href="./styles.css" />
 </head>
@@ -16,7 +21,7 @@
       <img src="./assets/spotx-logo.svg" alt="SpotX" class="brand-logo" />
       <div class="venue-pill" id="venueSwitch" role="radiogroup" aria-label="Sala">
         <button type="button" class="vp-opt active" data-venue="eris"><span class="vp-dot eris">E</span> ERIS</button>
-        <button type="button" class="vp-opt" data-venue="sol"><span class="vp-dot sol">S</span> SOL Vigo</button>
+        <button type="button" class="vp-opt" data-venue="sol"><span class="vp-dot sol">S</span> SOL<span class="hide-mob"> Vigo</span></button>
       </div>
     </div>
 
@@ -46,13 +51,31 @@
     <div class="top-right">
       <button type="button" class="chip-top ai" id="btnOpenAi" title="Rellenar con una frase usando SpotFLOW IA">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2L14.4 9.2L21.6 11.6L14.4 14L12 21.2L9.6 14L2.4 11.6L9.6 9.2L12 2Z"/></svg>
-        SpotFLOW IA
+        <span class="ai-lbl-desk">SpotFLOW IA</span><span class="ai-lbl-mob">IA</span>
       </button>
       <button type="button" class="icon-circle" id="btnAppearance" title="Apariencia" aria-label="Apariencia">
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
         <span class="accent-dot"></span>
       </button>
-      <button type="button" class="chip-top" id="btnReset">Reiniciar</button>
+      <button type="button" class="chip-top reset-btn" id="btnReset" title="Reiniciar desde cero" aria-label="Reiniciar desde cero">
+        <svg class="reset-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+        <span class="reset-lbl">Reiniciar</span>
+      </button>
+    </div>
+
+    <!-- Mobile-only Native iOS 5-Step Progress Bar (inside solid opaque top-shell) -->
+    <div class="mob-progress" id="mobProgress" aria-label="Progreso de pasos">
+      <div class="mob-prog-meta">
+        <span class="mob-step-label" id="mobStepLabel">Paso 1 de 5 · Evento</span>
+        <span class="mob-step-hint" id="mobStepHint">Desliza ← →</span>
+      </div>
+      <div class="mob-bars" role="tablist" aria-label="Pasos del carrusel">
+        <button type="button" class="mob-bar active" data-step="0" aria-label="Paso 1: Evento"></button>
+        <button type="button" class="mob-bar" data-step="1" aria-label="Paso 2: Cuándo"></button>
+        <button type="button" class="mob-bar" data-step="2" aria-label="Paso 3: Entradas"></button>
+        <button type="button" class="mob-bar" data-step="3" aria-label="Paso 4: Estilo"></button>
+        <button type="button" class="mob-bar" data-step="4" aria-label="Paso 5: Publicar"></button>
+      </div>
     </div>
   </header>
 
@@ -89,7 +112,7 @@
         <div class="slide-card narrow">
           <div class="slide-kicker">PASO 1 DE 5 · <span id="s1ClubName">ERIS</span></div>
           <h1 class="slide-h1">¿Cómo se llama tu evento?</h1>
-          <p class="slide-sub">Empieza escribiendo el nombre y elige la edad de acceso. Pulsa <kbd>Enter</kbd> para pasar al día.</p>
+          <p class="slide-sub">Empieza escribiendo el nombre y elige la edad de acceso.<span class="hide-mob"> Pulsa <kbd>Enter</kbd> para pasar al día.</span></p>
 
           <div class="hero-input-wrap">
             <input
@@ -206,7 +229,7 @@
             </div>
             <div class="seg-tabs" role="tablist">
               <button type="button" class="seg-tab active" data-sub="tramos">Tramos <span class="cnt" id="cntTramos">0</span></button>
-              <button type="button" class="seg-tab" data-sub="listas">Listas gratis <span class="cnt" id="cntListas">0</span></button>
+              <button type="button" class="seg-tab" data-sub="listas">Listas<span class="hide-mob"> gratis</span> <span class="cnt" id="cntListas">0</span></button>
               <button type="button" class="seg-tab" data-sub="vip">Reservados <span class="cnt" id="cntVip">0</span></button>
             </div>
           </div>
@@ -406,6 +429,7 @@
   <!-- Slide-Over Drawer for Editing a Single Tramo / Lista (keeps carousel ultra clean!) -->
   <div class="drawer-backdrop hidden" id="editorDrawer" role="dialog" aria-modal="true" aria-label="Editar entrada">
     <div class="drawer-panel">
+      <div class="sheet-grabber" aria-hidden="true"></div>
       <div class="drawer-head">
         <h3 id="drawerTitle">Editar tramo</h3>
         <button type="button" class="icon-close" id="btnCloseDrawer" aria-label="Cerrar">×</button>
@@ -421,6 +445,7 @@
   <!-- SpotFLOW IA Quick Popover Modal -->
   <div class="modal-backdrop hidden" id="aiModal" role="dialog" aria-modal="true" aria-label="SpotFLOW IA">
     <div class="modal-box">
+      <div class="sheet-grabber" aria-hidden="true"></div>
       <div class="modal-head">
         <h3>✦ Rellenar evento con SpotFLOW IA</h3>
         <button type="button" class="icon-close" data-close="aiModal" aria-label="Cerrar">×</button>
@@ -439,6 +464,7 @@
   <!-- Appearance Modal -->
   <div class="modal-backdrop hidden" id="appearanceModal" role="dialog" aria-modal="true" aria-label="Apariencia">
     <div class="modal-box sm">
+      <div class="sheet-grabber" aria-hidden="true"></div>
       <div class="modal-head">
         <h3>Apariencia</h3>
         <button type="button" class="icon-close" data-close="appearanceModal" aria-label="Cerrar">×</button>
@@ -465,6 +491,7 @@
   <!-- Publish Confirmation Modal -->
   <div class="modal-backdrop hidden" id="publishModal" role="dialog" aria-modal="true" aria-label="Evento publicado">
     <div class="modal-box">
+      <div class="sheet-grabber" aria-hidden="true"></div>
       <div class="modal-head">
         <h3>Evento listo para publicar</h3>
         <button type="button" class="icon-close" data-close="publishModal" aria-label="Cerrar">×</button>
@@ -496,6 +523,7 @@
   <!-- Confirm Modal -->
   <div class="modal-backdrop hidden" id="confirmModal" role="dialog" aria-modal="true" aria-label="Confirmar">
     <div class="modal-box sm">
+      <div class="sheet-grabber" aria-hidden="true"></div>
       <div class="modal-head">
         <h3 id="confirmTitle">¿Empezar de cero?</h3>
         <button type="button" class="icon-close" data-close="confirmModal" aria-label="Cerrar">×</button>
